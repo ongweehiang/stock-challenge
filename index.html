@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Challenge results</title>
+<meta name="description" content="Standings and every pick in the quarterly Stock Challenge.">
+<meta name="theme-color" content="#DDEFF5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23DDEFF5'/%3E%3Crect y='18' width='32' height='14' fill='%23146A80'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23FFC92E' stroke='%23082A3C' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/sofia-sans@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/sofia-sans-extra-condensed@5/index.css">
+<style>
+:root{
+  --sky:#DDEFF5; --ink:#082A3C; --ink-soft:#3B5A6A;
+  --water:#146A80; --deep:#062B45; --foam:#D6EDF2; --buoy:#FFC92E;
+  --body:"Sofia Sans Variable","Sofia Sans",system-ui,sans-serif;
+  --tall:"Sofia Sans Extra Condensed Variable","Sofia Sans Extra Condensed","Arial Narrow",system-ui,sans-serif;
+  --page:68rem; --side:clamp(1.125rem,4vw,3rem);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:400 1.0625rem/1.5 var(--body)}
+h1,h2,h3,p,ol,dl,dd{margin:0;padding:0}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--buoy);outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
+.wrap{max-width:calc(var(--page) + 2*var(--side));margin:0 auto;padding-inline:var(--side)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Top */
+.top{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;align-items:center;justify-content:space-between;padding-block:1.25rem}
+.brand{font-weight:750;font-size:1.125rem}
+.quarter{display:flex;align-items:center;gap:.5rem}
+.quarter select{background:#fff;border:1.5px solid var(--ink);border-radius:.4rem;padding:.45rem .6rem;min-height:2.75rem;font-weight:650}
+.hero{padding-block:clamp(1rem,4vw,2.75rem) 1.75rem}
+h1{font:760 clamp(3rem,10vw,6.75rem)/.9 var(--tall);letter-spacing:-.012em;text-wrap:balance}
+.lede{margin-top:1rem;max-width:46rem;text-wrap:pretty;font-size:1.1875rem;color:var(--ink-soft)}
+
+/* Standings: each player floats at their score */
+.tank-scroll{overflow-x:auto;padding:4px;margin:-4px}
+.tank{position:relative;height:22rem;border-radius:.5rem;overflow:hidden;background:#C6E3EC;min-width:calc(var(--n)*2.95rem)}
+.tank .sea{position:absolute;inset:var(--zero) 0 0;background:linear-gradient(var(--water),var(--deep));border-top:3px solid #fff}
+.tank .cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),1fr);list-style:none}
+.player{position:absolute;inset:0;width:100%;background:none;border:0;padding:0;cursor:pointer}
+.cols li{position:relative}
+.player:focus-visible{outline-offset:-5px;box-shadow:inset 0 0 0 2px var(--ink)}
+.player .line{position:absolute;left:calc(50% - 1px);width:2px;background:rgba(255,255,255,.55)}
+.player .line.up{background:var(--ink)}
+.buoy{display:grid;place-items:center;min-width:2.6rem;height:2.6rem;padding-inline:.35rem;border-radius:99px;background:var(--buoy);border:2px solid var(--ink);color:var(--ink);font-weight:750;line-height:1;white-space:nowrap}
+.player .buoy{position:absolute;left:50%;transform:translate(-50%,-50%)}
+.player:hover .buoy,.player[aria-pressed=true] .buoy{background:#fff}
+.player .score{position:absolute;left:0;right:0;text-align:center;font:700 1.25rem/1 var(--tall);color:#fff}
+.player .score.up{color:var(--ink)}
+.hint{margin-top:.75rem;color:var(--ink-soft);font-size:1rem}
+details{margin-top:.5rem}
+summary{cursor:pointer;width:fit-content;padding-block:.5rem;font-weight:650}
+.table{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:34rem}
+th,td{text-align:left;padding:.55rem .9rem .55rem 0;border-bottom:1px solid rgba(8,42,60,.25);vertical-align:top}
+th{font-weight:650}
+td.r,th.r{text-align:right}
+
+/* Picks: best at the surface, worst at the bottom */
+.picks-head{padding-block:clamp(3rem,8vw,5.5rem) 1rem}
+h2{font:740 clamp(2.25rem,6vw,3.5rem)/.95 var(--tall)}
+.picks-head p{margin-top:.6rem;max-width:38rem;color:var(--ink-soft)}
+.above{padding-bottom:3.5rem}
+.below{background:linear-gradient(var(--water),var(--deep));color:#fff;border-top:4px solid #fff;padding-bottom:5rem}
+.waterline{padding-block:1rem;font-weight:650}
+.pick{display:grid;grid-template-columns:minmax(11rem,17rem) 1fr;gap:.75rem 2.25rem;padding-top:var(--gap,2.5rem)}
+.ret{font:760 clamp(4rem,9vw,6.25rem)/.82 var(--tall);letter-spacing:-.015em;white-space:nowrap}
+.ret.none{font-size:2.25rem;line-height:1.1}
+.pick h3{font-size:1.5rem;line-height:1.2;font-weight:720;text-wrap:balance}
+.who{display:flex;gap:.8rem;align-items:flex-start}
+.who .buoy{flex:none}
+.tick{color:var(--ink-soft)}
+.facts{display:flex;flex-wrap:wrap;gap:.35rem 1.75rem;margin-top:.9rem}
+.facts div{display:flex;gap:.4rem}
+.facts dt{color:var(--ink-soft)}
+.facts dd{font-weight:650}
+.why{margin-top:.8rem;max-width:40rem;overflow-wrap:anywhere}
+.below .tick,.below .facts dt{color:var(--foam)}
+.empty{padding-top:1.5rem;font-size:1.1875rem}
+
+/* Filter notice */
+.only{position:fixed;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:1rem;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:.5rem;padding:.4rem .4rem .4rem 1rem;width:max-content;max-width:calc(100vw - 1.5rem);z-index:5}
+.only[hidden]{display:none}
+.only button{background:var(--ink);color:#fff;border:0;border-radius:.3rem;min-height:2.75rem;padding:.4rem .9rem;font-weight:650;cursor:pointer;white-space:nowrap}
+
+/* Bottom */
+.bed{background:var(--deep);color:#fff;padding-block:1rem 7rem}
+.bed h2{margin-bottom:.75rem}
+.bed section+section{margin-top:3.5rem}
+.bed p{max-width:40rem;color:var(--foam)}
+.bed p+p{margin-top:.6rem}
+.bed th,.bed td{border-color:rgba(255,255,255,.3)}
+@media (max-width:40rem){
+  .pick{grid-template-columns:1fr}
+  .tank{height:19rem}
+  .player .score{font-size:1rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <span class="brand">Stock Challenge</span>
+  <label class="quarter">Quarter <select id="quarter"></select></label>
+</header>
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <h1 id="headline"></h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="tank-scroll"><div class="tank" id="tank"></div></div>
+    <p class="hint">Each player floats at their average return. The white line is 0%. Select a player to see only their picks.</p>
+    <details><summary>Show standings as a table</summary><div class="table" id="standings"></div></details>
+  </div>
+  <div id="picks"></div>
+  <div class="bed"><div class="wrap">
+    <section><h2>All-time ranking</h2><div id="alltime"></div></section>
+    <section><h2>How scoring works</h2>
+      <p>A pick’s return is its price change since entry plus any dividends. A player’s score is the average of their picks that quarter, and the highest score wins.</p>
+      <p>The all-time ranking averages each player’s scores across finished quarters.</p>
+      <p id="source" role="status"></p>
+    </section>
+  </div></div>
+</main>
+<div class="only" id="only" hidden><span id="onlyText"></span><button type="button" id="clear">Show everyone</button></div>
+
+<script>
+/* ---------- Settings ---------- */
+const SHEET_ID  = "1_CQEw7ScIjqCmpri-UosiFIOeLOXSMelphu7PlwdEt8"; // must stay viewable by anyone with the link
+const SHEET_TAB = "All picks";
+
+/* Saved copy, shown only until (or unless) the live sheet loads.
+   Columns: quarter, name, pick, link, entry date, entry price, scoring price, dividends, return,
+            status, exit date, exit price, return to date, horizon, reason */
+const SAVED_ON = "17 Dec 2026";
+const SAVED = [
+["2026 Q4","CA","Grand Banks Yachts Ltd","https://www.google.com/finance/quote/G50:SGX","2026-10-27",0.835,0.76,0.01,-0.0778,"Open","",null,-0.0778,"Short-term trade (< 1 year)","https://www.google.com/finance/quote/G50:SGX"],
+["2026 Q4","CT","Tesla Inc","https://www.google.com/finance/quote/TSLA:NASDAQ","2026-10-23",374.58,363.56,null,-0.0294,"Open","",null,-0.0294,"Long-term hold (> 1 year)","https://chatgpt.com/s/t_6adb143c298c8191b143627044d1cd31"],
+["2026 Q4","GA","Futu Holdings Ltd","https://www.google.com/finance/quote/FUTU:NASDAQ","2026-11-13",95.62,87.26,null,-0.0874,"Open","",null,-0.0874,"Short-term trade (< 1 year)","quality of online trading platform, increase in trading volumes, market share gains"],
+["2026 Q4","HP","Jardine Cycle & Carriage Ltd","https://www.google.com/finance/quote/C07:SGX","2026-10-24",22.85,24.98,null,0.0932,"Open","",null,0.0932,"Short-term trade (< 1 year)","https://chatgpt.com/share/6adb9b07-71f8-83ec-9212-c91246232f1e?ogimg=plain"],
+["2026 Q4","HP","Jardine Matheson Holdings Ltd","https://www.google.com/finance/quote/J36:SGX","2026-11-05",61.94,57.58,null,-0.0704,"Open","",null,-0.0704,"Long-term hold (> 1 year)","Potential to narrow holding co discount as the company divests non-core assets, and recycle capital into higher returns businesses, undertake capital management via share buyback and progressive dividend growth. Share price $62 vs NAV c$96/share."],
+["2026 Q4","IH","Sun.King Technology Group Ltd","https://www.google.com/finance/quote/0580:HKG","2026-11-03",0.805,0.69,null,-0.1429,"Open","",null,-0.1429,"Short-term trade (< 1 year)","www.pleasedontclick/goodprospectsforcorebusinessandturnaroundinsemiconductorsegment/beatendownvaluation.com"],
+["2026 Q4","WH","Abivax SA","https://www.google.com/finance/quote/ABVX:NASDAQ","2026-10-22",90.23,76.01,null,-0.1576,"Open","",null,-0.1576,"Long-term hold (> 1 year)","https://chatgpt.com/space/page_eb37494db5d48191a68beecebee92283"],
+["2026 Q4","WH","Union Auction PCL","https://www.google.com/finance/quote/AUCT:BKK","2026-10-25",3.88,3.6,null,-0.0722,"Open","",null,-0.0722,"Long-term hold (> 1 year)","https://www.google.com/finance/quote/AUCT:BKK"],
+["2026 Q4","WH","Jumbo Interactive Ltd","https://www.google.com/finance/quote/JIN:ASX","2026-11-10",6.35,7.2,null,0.1339,"Open","",null,0.1339,"Short-term trade (< 1 year)","possible some jumbo jackpot and then the earnings would have recovered."],
+["2026 Q4","YT","International Cement Group Ltd","https://www.google.com/finance/quote/KUO:SGX","2026-11-10",0.05,0.047,null,-0.06,"Open","",null,-0.06,"Short-term trade (< 1 year)","https://chatgpt.com/share/6af325b7-5fdc-83ec-8e49-9ecfe1a85f1c?ogimg=plain"]
+];
+const KEYS   = ["quarter","name","pick","link","entryDate","entry","price","div","ret","status","exitDate","exit","toDate","horizon","reason"];
+const LABELS = ["Quarter","Name","Pick","Link","Entry date","Entry price","Scoring price","Dividends","Quarter total return","Status","Exit date","Exit price","Total return to date","Horizon","Reason / thesis"];
+const NUMERIC = new Set(["entry","price","div","ret","exit","toDate"]);
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+function el(tag, cls, ...kids){           // text is always inserted as text, never as HTML
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  n.append(...kids.filter(k => k !== null && k !== undefined));
+  return n;
+}
+const isNum = v => typeof v === "number" && isFinite(v);
+const pct = v => { if (!isNum(v)) return "No price yet"; const s = Math.abs(v*100).toFixed(2); return (+s === 0 ? "" : v > 0 ? "+" : "−") + s + "%"; };
+const price = v => isNum(v) ? v.toLocaleString("en-SG",{maximumFractionDigits:4}) : "–";
+const mean = a => a.reduce((s,v) => s+v, 0) / a.length;
+const plural = (n,w) => n + " " + w + (n === 1 ? "" : "s");
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const niceDate = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s||""); return m ? +m[3]+" "+MONTHS[m[2]-1]+" "+m[1] : (s||""); };
+const webUrl = s => { const t = (s||"").trim(); if (!/^https?:\/\/\S+$/i.test(t)) return null; try { return new URL(t).href; } catch { return null; } };
+function link(text, href){ const a = el("a","",text); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+function quarterEnd(q){                   // last day of the quarter; it finishes at midnight in Singapore
+  const m = /(\d{4})\s*Q([1-4])/.exec(q); if (!m) return null;
+  const last = new Date(Date.UTC(+m[1], m[2]*3, 0));
+  return { text: last.getUTCDate()+" "+MONTHS[last.getUTCMonth()]+" "+m[1], over: Date.now() >= last.getTime() + 16*3600e3 };
+}
+const finished = q => !!(quarterEnd(q) || {}).over;
+
+/* ---------- Data ---------- */
+let rows = [], player = null;
+function standings(list){
+  const by = new Map();
+  for (const r of list){ if (!by.has(r.name)) by.set(r.name, []); by.get(r.name).push(r); }
+  const out = [...by].map(([name,picks]) => {
+    const scored = picks.filter(p => isNum(p.ret)).sort((a,b) => b.ret - a.ret);
+    return { name, count: picks.length, score: scored.length ? mean(scored.map(p => p.ret)) : null, best: scored[0], worst: scored[scored.length-1] };
+  }).sort((a,b) => (b.score ?? -Infinity) - (a.score ?? -Infinity) || a.name.localeCompare(b.name));
+  out.forEach((s,i) => s.rank = !isNum(s.score) ? null : i && Math.abs(out[i-1].score - s.score) < 1e-9 ? out[i-1].rank : i+1);
+  return out;
+}
+const quarters = () => [...new Set(rows.map(r => r.quarter))].sort().reverse();
+
+/* Google's feed is loaded as a script, which works from any static host without a key. */
+function loadSheet(){
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    const done = fn => v => { clearTimeout(t); delete window.stockSheet; s.remove(); fn(v); };
+    const ok = done(resolve), fail = done(reject);
+    const t = setTimeout(() => fail(new Error("timeout")), 12000);
+    window.stockSheet = res => { try { ok(parse(res)); } catch (e) { fail(e); } };
+    s.onerror = () => fail(new Error("blocked"));
+    s.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?headers=1&sheet=" + encodeURIComponent(SHEET_TAB) + "&tqx=responseHandler:stockSheet";
+    document.head.append(s);
+  });
+}
+function parse(res){
+  if (!res || res.status === "error") throw new Error("sheet error");
+  const at = LABELS.map(l => res.table.cols.findIndex(c => (c.label||"").trim().toLowerCase() === l.toLowerCase()));
+  for (const need of [0,1,2,8]) if (at[need] < 0) throw new Error("missing column " + LABELS[need]);
+  const list = res.table.rows.map(r => Object.fromEntries(KEYS.map((k,i) => {
+    const cell = at[i] < 0 ? null : r.c[at[i]]; const v = cell ? cell.v : null;
+    if (NUMERIC.has(k)) return [k, isNum(v) ? v : null];
+    const d = typeof v === "string" && /^Date\((\d+),(\d+),(\d+)/.exec(v);
+    if (d) return [k, d[1]+"-"+String(+d[2]+1).padStart(2,"0")+"-"+d[3].padStart(2,"0")];
+    return [k, v === null || v === undefined ? "" : String(v).trim()];
+  }))).filter(r => r.quarter && r.name && r.pick);
+  if (!list.length) throw new Error("no picks");
+  return list;
+}
+
+/* ---------- Drawing ---------- */
+function table(head, body, right){
+  const cls = i => right.includes(i) ? "r num" : "";
+  const th = (h,i) => { const n = el("th",cls(i),h); n.scope = "col"; return n; };
+  return el("table","", el("thead","",el("tr","",...head.map(th))), el("tbody","",...body.map(r => el("tr","",...r.map((c,i) => el("td",cls(i),String(c)))))));
+}
+function drawTank(st){
+  const tank = $("tank"), scored = st.filter(s => isNum(s.score));
+  tank.hidden = !scored.length; if (!scored.length) return;
+  const hi = Math.max(0, ...scored.map(s => s.score)), lo = Math.min(0, ...scored.map(s => s.score));
+  const span = (hi - lo) || 1, top = 17, bottom = 81;      // percent of tank height kept for marks
+  const y = v => top + (hi - v) / span * (bottom - top);
+  tank.style.setProperty("--n", scored.length);
+  tank.style.setProperty("--zero", y(0) + "%");
+  const cols = el("ol","cols",...scored.map(s => {
+    const b = el("button","player"); b.type = "button";
+    const up = s.score >= 0, at = y(s.score), z = y(0);
+    const line = el("span","line" + (up ? " up" : "")); line.style.top = Math.min(at,z)+"%"; line.style.height = Math.abs(at-z)+"%";
+    const buoy = el("span","buoy",s.name); buoy.style.top = at+"%";
+    const score = el("span","score num"+(up ? " up" : ""),pct(s.score));
+    score.style.top = up ? `calc(${at}% - 2.85rem)` : `calc(${at}% + 1.7rem)`;
+    b.append(line,buoy,score);
+    b.setAttribute("aria-label", `${s.name}, rank ${s.rank}, ${pct(s.score)}, ${plural(s.count,"pick")}`);
+    b.setAttribute("aria-pressed", s.name === player);
+    b.onclick = () => { choose(player === s.name ? null : s.name); if (player) $("picks").scrollIntoView(); };
+    return el("li","",b);
+  }));
+  tank.replaceChildren(el("div","sea"), cols);
+}
+function fact(k,v){ return el("div","",el("dt","",k),el("dd","num",v)); }
+function drawPick(r, gap){
+  const href = webUrl(r.link), code = (/quote\/([^:/?#]+):([^/?#]+)/.exec(r.link) || []).slice(1).join(" ");
+  const facts = el("dl","facts", fact("Entry",price(r.entry)+(r.entryDate ? " on "+niceDate(r.entryDate) : "")), fact(finished(r.quarter) ? "Quarter close" : "Now",price(r.price)));
+  if (r.div) facts.append(fact("Dividends",price(r.div)));
+  if (isNum(r.exit)) facts.append(fact("Sold",price(r.exit)+(r.exitDate ? " on "+niceDate(r.exitDate) : "")));
+  if (finished(r.quarter) && isNum(r.toDate) && Math.abs(r.toDate - r.ret) > 5e-5) facts.append(fact("Return to date",pct(r.toDate)));
+  if (r.horizon) facts.append(fact("Plan",r.horizon));
+  const why = webUrl(r.reason);
+  let reason = null;
+  if (why && why !== href) reason = el("p","why",link("Read "+r.name+"’s reasoning on "+new URL(why).hostname.replace(/^www\./,""),why));
+  else if (r.reason && !why) reason = el("p","why",r.reason);
+  const art = el("article","pick",
+    el("p","ret num" + (isNum(r.ret) ? "" : " none"),pct(r.ret)),
+    el("div","", el("div","who",el("span","buoy",r.name),el("div","",el("h3","",href ? link(r.pick,href) : r.pick),code ? el("p","tick",code) : null)), facts, reason));
+  art.style.setProperty("--gap", gap + "rem");
+  return art;
+}
+function drawPicks(list){
+  const shown = list.filter(r => !player || r.name === player);
+  const priced = shown.filter(r => isNum(r.ret)).sort((a,b) => b.ret - a.ret), waiting = shown.filter(r => !isNum(r.ret));
+  const up = priced.filter(r => r.ret >= 0), down = priced.filter(r => r.ret < 0);
+  // Bigger differences in return leave bigger gaps on the way down.
+  const stack = (l, start) => l.map((r,i) => drawPick(r, Math.min(9, 3 + Math.abs((i ? l[i-1].ret : start) - r.ret) * 100 * .7)));
+  const box = $("picks"); box.replaceChildren(
+    el("section","above",el("div","wrap",
+      el("div","picks-head",el("h2","",player ? player+"’s picks" : "Every pick, best to worst"),el("p","","Scroll down from the biggest gain. Picks below the white line are losing money.")),
+      ...(up.length ? stack(up, up[0].ret) : [el("p","empty","No picks above water.")]),
+      ...waiting.map(r => drawPick(r,3)))),
+    el("section","below",el("div","wrap",el("p","waterline","0%, break even"),
+      ...(down.length ? stack(down, 0) : [el("p","empty","No picks below water.")]))));
+}
+function choose(name){
+  player = name;
+  draw();
+}
+function draw(){
+  const qs = quarters(), sel = $("quarter"), wanted = decodeURIComponent(location.hash.slice(1)).replace("-"," ");
+  const q = qs.includes(wanted) ? wanted : qs[0];
+  sel.replaceChildren(...qs.map(x => { const o = el("option","",x); o.value = x; return o; })); sel.value = q;
+  const list = rows.filter(r => r.quarter === q), st = standings(list), end = quarterEnd(q), over = finished(q);
+  if (player && !st.some(s => s.name === player)) player = null;
+  const lead = st.filter(s => s.rank === 1), names = lead.map(s => s.name).join(" and ");
+  $("headline").textContent = !lead.length ? q+" is waiting for prices" : lead.length > 1 ? `${names} ${over ? "tied" : "are tied"} for first in ${q} at ${pct(lead[0].score)}` : `${names} ${over ? "won" : "leads"} ${q} at ${pct(lead[0].score)}`;
+  const upN = list.filter(r => r.ret >= 0 && isNum(r.ret)).length;
+  $("lede").textContent = `${plural(st.length,"player")} made ${plural(list.length,"pick")}, and ${upN || "none"} ${upN === 1 ? "is" : "are"} above water.` .replace(/(is|are) above/, over ? "finished above" : "$1 above") + (end ? ` The quarter ${over ? "closed" : "closes"} on ${end.text}.` : "");
+  drawTank(st);
+  $("standings").replaceChildren(table(["Rank","Player","Picks","Score","Best pick","Worst pick"],
+    st.map(s => [s.rank ?? "–",s.name,s.count,pct(s.score),s.best ? `${s.best.pick} (${pct(s.best.ret)})` : "–",s.worst ? `${s.worst.pick} (${pct(s.worst.ret)})` : "–"]),[2,3]));
+  drawPicks(list);
+  drawAllTime(qs);
+  const mine = st.find(s => s.name === player);
+  $("only").hidden = !mine;
+  if (mine) $("onlyText").textContent = `Showing ${mine.name} only`;
+}
+function drawAllTime(qs){
+  const done = qs.filter(finished), box = $("alltime");
+  if (!done.length){ const e = quarterEnd(qs[qs.length-1]); box.replaceChildren(el("p","",`No quarter has finished yet. The first scores count after ${qs[qs.length-1]} closes${e ? " on "+e.text : ""}.`)); return; }
+  const by = new Map();
+  for (const q of done) for (const s of standings(rows.filter(r => r.quarter === q))){
+    if (!isNum(s.score)) continue;
+    const a = by.get(s.name) || { name:s.name, scores:[], wins:0, picks:0, best:null };
+    a.scores.push(s.score); a.picks += s.count; if (s.rank === 1) a.wins++;
+    if (!a.best || s.score > a.best.score) a.best = { q, score:s.score };
+    by.set(s.name,a);
+  }
+  const list = [...by.values()].sort((a,b) => mean(b.scores) - mean(a.scores));
+  box.replaceChildren(el("div","table",table(["Rank","Player","Average score","Quarters","Wins","Picks","Best quarter"],
+    list.map((a,i) => [i+1,a.name,pct(mean(a.scores)),a.scores.length,a.wins,a.picks,`${a.best.q} (${pct(a.best.score)})`]),[2,3,4,5])));
+}
+
+/* ---------- Start ---------- */
+$("quarter").onchange = e => { location.hash = e.target.value.replace(" ","-"); };
+addEventListener("hashchange", () => draw());
+$("clear").onclick = () => { choose(null); $("picks").scrollIntoView(); };
+rows = SAVED.map(r => Object.fromEntries(r.map((v,i) => [KEYS[i],v])));
+draw();
+$("source").textContent = "Loading the latest prices. Until then, this shows results saved on " + SAVED_ON + ".";
+loadSheet().then(live => {
+  rows = live; draw();
+  $("source").textContent = "Results loaded from the challenge sheet at " + new Date().toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"}) + ". Reload the page for newer prices.";
+}).catch(() => {
+  $("source").textContent = "The challenge sheet could not be reached, so this shows results saved on " + SAVED_ON + ". Reload the page to try again.";
+});
+</script>
+</body>
+</html>
